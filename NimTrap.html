@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NimTrap — Don't Step on the Trap!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #ddeef8;
+    color: #0d2a3a;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 2rem; }
+
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #0d2a3a;
+  }
+
+  .header h1 span.trap-icon {
+    display: inline-block;
+    background: #b83030;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 2px 8px;
+    vertical-align: middle;
+    margin-right: 6px;
+    letter-spacing: 0.04em;
+    position: relative;
+    top: -3px;
+  }
+
+  .header .tagline { font-size: 0.95rem; color: #3a6070; margin-top: 0.3rem; }
+
+  .rules-box {
+    background: #eaf4fb;
+    border: 0.5px solid #a8d4ea;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+    color: #1a4a60;
+    line-height: 1.7;
+  }
+
+  .rules-box strong { color: #0d2a3a; display: block; margin-bottom: 0.5rem; }
+  
+  .rules-box ul {
+    list-style-type: disc;
+    padding-left: 1.2rem;
+  }
+
+  .settings-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .setting-group { display: flex; flex-direction: column; gap: 4px; }
+
+  .setting-group label {
+    font-size: 12px;
+    color: #3a6070;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .setting-group input[type="number"] {
+    border: 0.5px solid #88bdd4;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.95rem;
+    background: #fff;
+    color: #0d2a3a;
+    outline: none;
+    width: 80px;
+    height: 38px;
+  }
+
+  .setting-group input:focus {
+    border-color: #2277aa;
+    box-shadow: 0 0 0 2px rgba(34,119,170,0.15);
+  }
+
+  .info-card-inline {
+    background: #fff;
+    border: 0.5px solid #a8d4ea;
+    border-radius: 8px;
+    padding: 2px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 38px;
+    min-width: 110px;
+  }
+
+  .info-card-inline label {
+    font-size: 9px;
+    color: #3a6070;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .info-card-inline .value { 
+    font-size: 1.1rem; 
+    font-weight: 700; 
+    color: #0d2a3a;
+    line-height: 1.1;
+  }
+  .info-card-inline .value.trap { color: #b83030; }
+
+  .sequence-area {
+    background: #fff;
+    border: 0.5px solid #a8d4ea;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    min-height: 100px;
+  }
+
+  .sequence-area > label {
+    font-size: 12px;
+    color: #3a6070;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .number-track { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .num-chip {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .num-chip.human { background: #d9f2d9; color: #1f5f1f; border: 1px solid #6db56d; }
+  .num-chip.preview { background: #eafbee; color: #508f50; border: 1px solid #9cdba9; opacity: 0.8; }
+  .num-chip.cpu   { background: #dbe8ff; color: #1c3f7a; border: 1px solid #6f95d8; }
+  .num-chip.trap  {
+    background: #fde8e8;
+    color: #8a1a1a;
+    border: 0.5px solid #f0a0a0;
+    animation: pulse 0.5s ease-in-out;
+  }
+
+  @keyframes pulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .legend { display: flex; gap: 16px; font-size: 0.8rem; color: #3a6070; margin-top: 10px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+
+  .action-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0 22px;
+    height: 38px;
+    border-radius: 8px;
+    border: 0.5px solid #88bdd4;
+    background: #fff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: #0d2a3a;
+    transition: background 0.12s, transform 0.1s;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn:hover { background: #e2f0f8; }
+  .btn:active { transform: scale(0.97); }
+
+  .btn.primary { background: #1a6a9a; color: #fff; border-color: #1a6a9a; }
+  .btn.primary:hover { background: #145580; }
+
+  .btn.secondary { background: #eaf4fb; color: #1a4a60; border-color: #77b8dc; }
+  .btn.secondary:hover { background: #d0e8f5; }
+  
+  .btn.wide { min-width: 140px; }
+
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+
+  .status-msg { font-size: 0.9rem; color: #3a6070; min-height: 1.4em; }
+  .status-msg.thinking { color: #1a6a9a; }
+  .status-msg.warning  { color: #b83030; }
+
+  .click-hint { font-size: 0.82rem; color: #3a6070; margin-top: 2px; }
+
+  .winner-banner {
+    display: none;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    border: 2px solid;
+  }
+
+  .winner-banner.human-wins { background: #e0f5e8; border-color: #2a8a50; }
+  .winner-banner.cpu-wins   { background: #fde8e8; border-color: #b83030; }
+  .winner-banner h2 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .winner-banner.human-wins h2 { color: #1a5a30; }
+  .winner-banner.cpu-wins   { color: #8a1a1a; }
+  .winner-banner p { font-size: 1rem; opacity: 0.75; }
+
+  /* Who-goes-first overlay */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,40,60,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay.visible { display: flex; }
+
+  .dialog {
+    background: #fff;
+    border: 0.5px solid #a8d4ea;
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    box-shadow: none;
+  }
+
+  .dialog h2 { font-size: 1.3rem; font-weight: 600; color: #0d2a3a; margin-bottom: 0.4rem; }
+  .dialog .trap-reveal { font-size: 2.4rem; font-weight: 700; color: #b83030; margin: 0.5rem 0 1rem; }
+  .dialog p { font-size: 0.9rem; color: #3a6070; margin-bottom: 1.25rem; line-height: 1.5; }
+
+  .dialog-btns { display: flex; gap: 12px; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1><span class="trap-icon">TRAP</span>NimTrap</h1>
+    <div class="tagline">Count your way to safety — but don't step on the trap!</div>
+  </div>
+
+  <div class="rules-box">
+    <strong>How to play:</strong>
+    <ul>
+      <li>A secret trap number between 10 and 30 is revealed when the game starts.</li>
+      <li>Players alternate counting upward from 1.</li>
+      <li>On your turn, click <em>+ Count</em> up to the max allowed times to queue up your steps.</li>
+      <li>You can use <em>− Count</em> to decrease or correct your choices before finalizing.</li>
+      <li>Once satisfied with your selection, click <em>End turn</em> to commit your sequence moves.</li>
+      <li>The player who is forced to land on the trap number loses. Play smart!</li>
+    </ul>
+  </div>
+
+  <div class="settings-row">
+    <div class="setting-group">
+      <label>Max per turn</label>
+      <input type="number" id="maxInput" min="2" max="5" value="2">
+    </div>
+    <button class="btn" id="resetBtn">&#8635; New game</button>
+    <div class="setting-group">
+      <label>Trap number</label>
+      <div class="info-card-inline">
+        <div class="value trap" id="trapDisplay">&#8212;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sequence-area">
+    <label>Count sequence</label>
+    <div class="number-track" id="track">
+      <span style="color:#88bdd4; font-size:0.85rem;">Game not started yet</span>
+    </div>
+    <div class="legend" id="legend" style="display:none;">
+      <span class="legend-item"><span class="legend-dot" style="background:#eafbee; border:1px solid #9cdba9;"></span> Your move</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#dbe8ff; border:1px solid #6f95d8;"></span> CPU move</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#fde8e8; border:0.5px solid #f0a0a0;"></span> Trap!</span>
+    </div>
+  </div>
+
+  <div class="winner-banner" id="winnerBanner">
+    <h2 id="winnerTitle"></h2>
+    <p id="winnerMsg"></p>
+  </div>
+
+  <div class="action-area">
+    <div class="action-row">
+      <button class="btn primary" id="mainBtn">&#9654; Start game</button>
+      <button class="btn secondary" id="minusBtn" style="display:none;">&#8722; Count</button>
+      <div>
+        <div class="status-msg" id="statusMsg">Set your max and start!</div>
+        <div class="click-hint" id="clickHint"></div>
+      </div>
+    </div>
+    <div class="action-row" id="endTurnRow" style="display:none;">
+      <button class="btn secondary wide" id="endTurnBtn">&#10003; End turn</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <h2>Trap number revealed!</h2>
+    <div class="trap-reveal" id="dialogTrap"></div>
+    <p>Who should go first?<br>You now know the trap — choose wisely!</p>
+    <div class="dialog-btns">
+      <button class="btn primary" id="goFirstBtn">I go first</button>
+      <button class="btn secondary" id="cpuFirstBtn">CPU goes first</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let trapNum = 0;
+  let currentCount = 0;
+  let maxPerTurn = 2;
+  let isHumanTurn = true;
+  let gameStarted = false;
+  let gameOver = false;
+  let clicksThisTurn = 0;
+  let turnType = 'human';
+  let trackData = [];
+
+  const mainBtn     = document.getElementById('mainBtn');
+  const endTurnBtn  = document.getElementById('endTurnBtn');
+  const endTurnRow  = document.getElementById('endTurnRow');
+  const minusBtn    = document.getElementById('minusBtn');
+  const resetBtn    = document.getElementById('resetBtn');
+  const trapDisplay = document.getElementById('trapDisplay');
+  const track       = document.getElementById('track');
+  const legend      = document.getElementById('legend');
+  const statusMsg   = document.getElementById('statusMsg');
+  const clickHint   = document.getElementById('clickHint');
+  const winnerBanner= document.getElementById('winnerBanner');
+  const winnerTitle = document.getElementById('winnerTitle');
+  const winnerMsg   = document.getElementById('winnerMsg');
+  const maxInput    = document.getElementById('maxInput');
+  const overlay     = document.getElementById('overlay');
+  const dialogTrap  = document.getElementById('dialogTrap');
+  const goFirstBtn  = document.getElementById('goFirstBtn');
+  const cpuFirstBtn = document.getElementById('cpuFirstBtn');
+
+  function renderTrack() {
+    if (trackData.length === 0 && clicksThisTurn === 0) {
+      track.innerHTML = '<span style="color:#88bdd4; font-size:0.85rem;">Game not started yet</span>';
+      legend.style.display = 'none';
+      return;
+    }
+    legend.style.display = 'flex';
+    track.innerHTML = '';
+    
+    // Render committed historical elements
+    trackData.forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = 'num-chip ' + item.type;
+      chip.textContent = item.n;
+      track.appendChild(chip);
+    });
+
+    // Render active temporary elements chosen during this human turn
+    if (isHumanTurn && clicksThisTurn > 0) {
+      for (let i = 1; i <= clicksThisTurn; i++) {
+        const previewNum = currentCount + i;
+        const chip = document.createElement('div');
+        chip.className = 'num-chip preview' + (previewNum >= trapNum ? ' trap' : '');
+        chip.textContent = previewNum;
+        track.appendChild(chip);
+      }
+    }
+  }
+
+  function addNumbers(from, to, type) {
+    for (let i = from + 1; i <= to; i++) {
+      trackData.push({ n: i, type: (i === trapNum && gameOver) ? 'trap' : type });
+    }
+    renderTrack();
+  }
+
+  function setStatus(msg, cls) {
+    statusMsg.textContent = msg;
+    statusMsg.className = 'status-msg' + (cls ? ' ' + cls : '');
+  }
+
+  function showControls(show) {
+    endTurnRow.style.display = show ? 'flex' : 'none';
+    minusBtn.style.display = show ? 'inline-flex' : 'none';
+  }
+
+  function beginGame(humanFirst) {
+    overlay.classList.remove('visible');
+    isHumanTurn = humanFirst;
+    turnType = humanFirst ? 'human' : 'cpu';
+
+    mainBtn.textContent = '+ Count';
+    mainBtn.className = 'btn primary';
+    maxInput.disabled = true;
+
+    if (humanFirst) {
+      mainBtn.disabled = false;
+      showControls(true);
+      setStatus('Your turn! Click + Count up to ' + maxPerTurn + ' times, then click End turn.');
+      clickHint.textContent = 'Counts selected this turn: 0 / ' + maxPerTurn;
+    } else {
+      mainBtn.disabled = true;
+      showControls(false);
+      setStatus('CPU goes first…', 'thinking');
+      clickHint.textContent = '';
+      setTimeout(cpuTurn, 900);
+    }
+  }
+
+  function startGame() {
+    maxPerTurn = Math.max(2, Math.min(5, parseInt(maxInput.value) || 2));
+    maxInput.value = maxPerTurn;
+    trapNum = Math.floor(Math.random() * 21) + 10;
+    currentCount = 0;
+    clicksThisTurn = 0;
+    gameStarted = true;
+    gameOver = false;
+    trackData = [];
+
+    trapDisplay.textContent = trapNum;
+    winnerBanner.style.display = 'none';
+    renderTrack();
+
+    dialogTrap.textContent = trapNum;
+    overlay.classList.add('visible');
+    mainBtn.disabled = true;
+    showControls(false);
+    setStatus('Trap revealed — choose who goes first!');
+    clickHint.textContent = '';
+  }
+
+  function commitHumanTurn() {
+    if (clicksThisTurn === 0) return; 
+    
+    const nextCount = currentCount + clicksThisTurn;
+    
+    clicksThisTurn = 0;
+    isHumanTurn = false;
+    turnType = 'cpu';
+
+    addNumbers(currentCount, nextCount, 'human');
+    currentCount = nextCount;
+
+    if (currentCount >= trapNum) {
+      triggerGameOver('human');
+      return;
+    }
+
+    mainBtn.disabled = true;
+    showControls(false);
+    setStatus('CPU is thinking…', 'thinking');
+    clickHint.textContent = '';
+    setTimeout(cpuTurn, 900);
+  }
+
+  function cpuTurn() {
+    if (gameOver) return;
+    const remainder = (trapNum - 1 - currentCount) % (maxPerTurn + 1);
+    let cpuTake = remainder === 0 ? Math.ceil(Math.random() * maxPerTurn) : remainder;
+    cpuTake = Math.min(cpuTake, trapNum - currentCount);
+
+    const from = currentCount;
+    currentCount += cpuTake;
+    addNumbers(from, currentCount, 'cpu');
+
+    if (currentCount >= trapNum) {
+      triggerGameOver('cpu');
+      return;
+    }
+
+    turnType = 'human';
+    isHumanTurn = true;
+    clicksThisTurn = 0;
+    mainBtn.disabled = false;
+    showControls(true);
+    setStatus('Your turn! CPU took ' + cpuTake + '. Click + Count (max ' + maxPerTurn + ').');
+    clickHint.textContent = 'Counts selected this turn: 0 / ' + maxPerTurn;
+  }
+
+  function triggerGameOver(loser) {
+    gameOver = true;
+    mainBtn.disabled = true;
+    showControls(false);
+    clickHint.textContent = '';
+
+    if (trackData.length > 0) {
+      trackData[trackData.length - 1].type = 'trap';
+      renderTrack();
+    }
+
+    winnerBanner.style.display = 'block';
+    if (loser === 'human') {
+      winnerBanner.className = 'winner-banner cpu-wins';
+      winnerTitle.textContent = 'Computer wins!';
+      winnerMsg.textContent = 'You landed on ' + trapNum + ' — the trap! Better luck next time.';
+      setStatus('You hit the trap at ' + trapNum + '!', 'warning');
+    } else {
+      winnerBanner.className = 'winner-banner human-wins';
+      winnerTitle.textContent = 'You win!';
+      winnerMsg.textContent = 'The computer stepped on the trap at ' + trapNum + '! Well played!';
+      setStatus('CPU hit the trap at ' + trapNum + '. You win!');
+    }
+    maxInput.disabled = false;
+  }
+
+  mainBtn.addEventListener('click', function() {
+    if (!gameStarted || gameOver) { startGame(); return; }
+    if (!isHumanTurn || gameOver) return;
+
+    if (clicksThisTurn < maxPerTurn) {
+      if (currentCount + clicksThisTurn >= trapNum) return;
+
+      clicksThisTurn++;
+      renderTrack();
+      clickHint.textContent = 'Counts selected this turn: ' + clicksThisTurn + ' / ' + maxPerTurn;
+
+      if (clicksThisTurn >= maxPerTurn) {
+        setStatus('Maximum reached. Click End turn or use − Count to adjust.');
+      }
+    }
+  });
+
+  minusBtn.addEventListener('click', function() {
+    if (!isHumanTurn || gameOver || clicksThisTurn === 0) return;
+
+    clicksThisTurn--;
+    renderTrack();
+
+    clickHint.textContent = 'Counts selected this turn: ' + clicksThisTurn + ' / ' + maxPerTurn;
+    setStatus('Your turn! Click + Count up to ' + maxPerTurn + ' times, then click End turn.');
+  });
+
+  endTurnBtn.addEventListener('click', function() {
+    if (!isHumanTurn || gameOver || clicksThisTurn === 0) return;
+    commitHumanTurn();
+  });
+
+  resetBtn.addEventListener('click', function() {
+    gameStarted = false;
+    gameOver = false;
+    currentCount = 0;
+    clicksThisTurn = 0;
+    trackData = [];
+    trapDisplay.textContent = '\u2014';
+    winnerBanner.style.display = 'none';
+    overlay.classList.remove('visible');
+    mainBtn.textContent = '\u25B6 Start game';
+    mainBtn.className = 'btn primary';
+    mainBtn.disabled = false;
+    maxInput.disabled = false;
+    showControls(false);
+    renderTrack();
+    setStatus('Set your max and start!');
+    clickHint.textContent = '';
+  });
+
+  goFirstBtn.addEventListener('click', function() { beginGame(true); });
+  cpuFirstBtn.addEventListener('click', function() { beginGame(false); });
+
+  document.addEventListener('keydown', function(e) {
+    if (overlay.classList.contains('visible')) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (!mainBtn.disabled) { e.preventDefault(); mainBtn.click(); }
+    }
+  });
+</script>
+</body>
+</html>
